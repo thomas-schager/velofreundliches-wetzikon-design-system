@@ -1080,16 +1080,14 @@
 .vw-parktest__lead-block { grid-area: lead; min-width: 0; }
 .vw-parktest__highlights-block { grid-area: highlights; min-width: 0; }
 .vw-parktest__explanation-block { grid-area: explanation; min-width: 0; }
-/* margin-top/bottom come from the global vertical-rhythm rule (colors_and_type.css,
-   :where(.mod_article, .vw-prose-flow) h1, h2 { ... }) -- that rule already treats h1 and h2
-   identically, so no separate override needed here even though the tag changed. */
-/* This heading is semantically the page's H1 now (see the template comment for why), but must
-   keep the exact visual size it always had as a bare h2 -- the global h1 rule is bigger/bolder
-   (clamp(text-4xl,5vw,text-6xl), weight 700) than what this has shown since launch
-   (clamp(text-3xl,3.5vw,text-4xl), weight 600). Reuses the design system's own H2 scale
-   rather than inventing a new size, so the tag became more semantically correct without any
-   visible change. */
-.vw-parktest__title { font-weight: 600; font-size: clamp(var(--text-3xl), 3.5vw, var(--text-4xl)); }
+/* No fixed font-size/weight here (there used to be one, pinning this to the H2 scale
+   regardless of tag) -- velo_pt_title_tag now lets editors pick any level, and a page can have
+   several velo_park_test instances stacked under one real page heading, so this needs to size
+   like whatever level it actually is, same as every other heading on the site -- h1 gets
+   colors_and_type.css's own `:where(.mod_article) h1:not(.vw-hero__title)` cap (same size as
+   h2, but bold) and h2-h6 fall through to the bare per-level rules. Only margin-top:0 stays a
+   hard override (this section provides its own top spacing already). */
+.vw-parktest__title { margin-top: 0; }
 /* Two-class selectors, not bare .vw-parktest__lead/.vw-highlight-list -- each is the last (or
    only) child of its grid-item wrapper, so the global `p:last-child { margin-bottom: 0 }`
    reset (colors_and_type.css) would otherwise win the lead paragraph's margin on specificity.

@@ -59,6 +59,11 @@ body {
 .sg-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
 .sg-divider { border: none; border-top: 1px solid var(--color-border); margin: 32px 0; }
 .sg-note { font: 400 12px var(--font-body); color: var(--color-muted); margin-top: 10px; font-style: italic; }
+/* Same rhythm-table as tokens.html#spacing -- duplicated per that page's own "sg-* shell" convention. */
+.sg-rhythm-table { width: 100%; border-collapse: collapse; font: 400 13px var(--font-body); }
+.sg-rhythm-table th, .sg-rhythm-table td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--color-border); }
+.sg-rhythm-table th { font-weight: 600; color: var(--color-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.sg-rhythm-table td:first-child { font-family: monospace; }
 
 .sg-callout-box {
   background: #fff4e5; border: 1px solid #f5c877; border-radius: 8px;
@@ -104,6 +109,11 @@ body {
       <a href="#el-gallery">velo_gallery</a>
       <a href="#el-feature-photo">velo_feature_photo</a>
       <a href="#callouts">velo_callout (Text-Vorlage)</a>
+    </div>
+    <div class="sg-nav-group">
+      <span class="sg-nav-section">Backend &amp; Build</span>
+      <a href="#build-assets">CSS-Minifizierung</a>
+      <a href="#backend-comment-badges">Kommentar-Liste Pills</a>
     </div>
     <div class="sg-nav-group">
       <span class="sg-nav-section">Struktur</span>
@@ -156,17 +166,43 @@ body {
     <div class="sg-preview--white"><h1>Für sichere Velowege in Wetzikon</h1></div>
   </div>
   <div class="sg-component">
-    <div class="sg-component__labels"><span class="sg-badge sg-badge--css">h2</span><span class="sg-badge sg-badge--label">Jost 600 · clamp(36px → 48px) · lh-tight</span></div>
+    <div class="sg-component__labels"><span class="sg-badge sg-badge--css">h2</span><span class="sg-badge sg-badge--label">Jost 600 · 36px (fest) · lh-tight</span></div>
     <div class="sg-preview--white"><h2>Bleib auf dem Laufenden.</h2></div>
+    <p class="sg-note">Bis 2026-12-27 ein <code>clamp(36px, 3.5vw, 48px)</code> (wuchs auf breiten
+    Viewports bis auf 48px) — jetzt fest auf 36px (dem alten Clamp-Minimum), kein Wachstum mehr.
+    Auf Mobile/schmalen Screens unverändert, da der alte Clamp dort ohnehin schon am Minimum lag.</p>
   </div>
   <div class="sg-component">
-    <div class="sg-component__labels"><span class="sg-badge sg-badge--css">.vw-heading h1</span><span class="sg-badge sg-badge--label">Jost 600 · clamp(36px → 48px) · lh-tight</span></div>
+    <div class="sg-component__labels"><span class="sg-badge sg-badge--css">.vw-heading h1</span><span class="sg-badge sg-badge--label">Jost 700 · 48px (fest) · lh-tight</span></div>
     <div class="sg-preview--white"><div class="vw-heading" style="margin-bottom:0;"><h1>Unterstütze Velofreundliches Wetzikon</h1></div></div>
     <p class="sg-note">Scoped override für <code>velo_lead</code> (<code>.vw-heading h1</code>) — jede Seite
     braucht aus SEO-/A11y-Gründen ein echtes <code>&lt;h1&gt;</code>, aber das globale h1 oben
     (clamp 48px → 80px) ist für einen normalen Seitentitel masslos zu gross und macht nur beim
-    Homepage-Hero (<code>.vw-hero__title</code>, eigene Regel) Sinn. Eigene, kleinere Stufe statt
-    diese globale Regel weiterzuverwenden.</p>
+    Homepage-Hero (<code>.vw-hero__title</code>, eigene Regel) Sinn. Eigene Stufe statt diese
+    globale Regel weiterzuverwenden — und zwar dieselbe wie die ANDERE "normaler Seitentitel"-h1-Stufe
+    weiter unten (ein blosser <code>&lt;h1&gt;</code>, z.B. aus dem nativen "Überschrift"-Element,
+    ohne <code>.vw-heading</code>-Wrapper): bis 2026-12-27 war diese hier bewusst eine eigene,
+    kleinere Stufe (36px/600) gewesen, um sich von <code>.vw-heading h2</code> direkt darunter
+    abzuheben. Als das globale h2 oben von Clamp auf fest 36px wechselte, rutschte die ANDERE
+    h1-Stufe (ursprünglich an h2 gekoppelt) auf 48px hoch, während diese hier bei 36px hängen
+    blieb — zwei Komponenten vom exakt gleichen "normaler Seitentitel"-Typ sahen auf derselben
+    Testseite plötzlich unterschiedlich gross aus. Gefunden und vereinheitlicht (beide jetzt
+    48px/700), siehe <code>:where(.mod_article, .vw-prose-flow) h1:not(.vw-hero__title)</code>
+    direkt im nächsten Beispiel für die andere Hälfte der Geschichte.</p>
+  </div>
+  <div class="sg-component">
+    <div class="sg-component__labels"><span class="sg-badge sg-badge--css">h1:not(.vw-hero__title)</span><span class="sg-badge sg-badge--label">Jost 700 · 48px (fest) · lh-tight</span></div>
+    <div class="sg-preview--white"><h1 style="margin:0;">Veloparkplätze Migros Färberwiese</h1></div>
+    <p class="sg-note">Die ANDERE "normaler Seitentitel"-h1-Stufe neben <code>.vw-heading h1</code>
+    oben — für einen blossen <code>&lt;h1&gt;</code> ohne <code>.vw-heading</code>-Wrapper (z.B.
+    Contaos natives "Überschrift"-Element auf einer Testseite, oder die Newsreader-Artikel-
+    Überschrift in <code>news_full.html.twig</code>) — dieselbe <code>:not(.vw-hero__title)</code>-
+    Ausnahme verhindert, dass ein solches h1 ersatzlos auf die Hero-Grösse (clamp 48px → 80px)
+    durchfällt. 700 statt 600 Gewicht (anders als <code>.vw-heading h1</code>) nebenbei: diese
+    Stufe sitzt auch über einem blossen, ebenfalls unstyled <code>&lt;h2&gt;</code> (der
+    Newsreader-Subheadline) — bei gleichem Gewicht wären beide, seit die globale h2-Regel oben
+    denselben Wert trägt, nicht mehr auseinanderzuhalten gewesen; das Gewicht allein hielt sie
+    schon auseinander, jetzt zusätzlich die Grösse.</p>
   </div>
   <div class="sg-component">
     <div class="sg-component__labels"><span class="sg-badge sg-badge--css">.vw-heading h2</span><span class="sg-badge sg-badge--label">clamp(28px → 36px) · lh-tight</span></div>
@@ -338,6 +374,251 @@ body {
   </div>
   <hr class="sg-divider">
   <div class="sg-component">
+    <div class="sg-component__labels"><span class="sg-badge sg-badge--label">Rhythmus</span></div>
+    <table class="sg-rhythm-table">
+      <thead><tr><th>Übergang</th><th>Abstand</th></tr></thead>
+      <tbody>
+        <tr><td>Label → Feld</td><td>--space-2 · 8px</td></tr>
+        <tr><td>Feld → Field-Note</td><td>5px (fester Wert, keine Token-Stufe trifft es genau)</td></tr>
+        <tr><td>Feld → Validation-Hint</td><td>--space-1 · 4px</td></tr>
+        <tr><td>Feld-Gruppe → nächste Feld-Gruppe</td><td>--space-5 · 24px</td></tr>
+        <tr><td>Letztes Feld → Submit-Button(-Reihe)</td><td>--space-5 · 24px</td></tr>
+      </tbody>
+    </table>
+    <p class="sg-note">
+      Identisch in <code>velofreundliches-wetzikon-backend</code> (<code>velomelder-gelbes-band.html</code>:
+      <code>.form-section { margin-top: var(--space-5) }</code>, <code>.modal-actions { margin-top:
+      var(--space-5) }</code>, <code>.field-label { margin-bottom: var(--space-2) }</code>,
+      <code>.field-note { margin-top: 5px }</code>) und in jedem Contao-Formular, das dieses
+      Form-Primitive nutzt (z.B. Kommentare, <code>mod_comment_form.html.twig</code> →
+      <code>.vw-comments-form</code> in <code>site.css</code>) — eine einzige Abstandsskala für
+      beide Projekte, nicht pro Formular neu erfunden. Die 24px-Stufe (<code>--space-5</code>)
+      ist bewusst dieselbe für "zwischen zwei Feldern" UND "letztes Feld zum Button" — kein
+      kleinerer Wert nur für Letzteres, wie es vor der Korrektur im Kommentarformular der Fall
+      war (dort <code>--space-4</code>/16px zwischen Feldern, <code>--space-2</code>/8px vor dem
+      Button, 2026-12-14).
+    </p>
+    <p class="sg-note">
+      Jede Feld-Gruppe (Label + Feld + optionale Field-Note) muss dafür ein eigenes,
+      gemeinsames <code>.form-section</code> sein, wie in <code>velomelder-gelbes-band.html</code>
+      -- nicht Label/Feld und Note als getrennte Geschwister derselben <code>.formbody</code>
+      (Flexbox mit <code>gap</code>). Eine Field-Note als eigenständiges Flex-Kind bekommt sonst
+      den vollen <code>gap</code>-Abstand auf BEIDEN Seiten zusätzlich zu ihrem eigenen
+      <code>margin-top: 5px</code> -- der Abstand zur nächsten Feld-Gruppe verdoppelt sich dadurch
+      unbeabsichtigt (so live auf der Kommentar-Seite beobachtet, 2026-12-14, direkt im Anschluss
+      an die 24px-Korrektur oben behoben). <code>mod_comment_form.html.twig</code> gruppiert
+      deshalb jedes Feld selbst in ein <code>&lt;div class="form-section"&gt;</code>.
+    </p>
+    <p class="sg-note">
+      Zwei weitere, auf den ersten Blick unsichtbare Fallen derselben Flexbox-<code>gap</code>-Regel
+      (gefunden via einen Headless-Browser-Check der echten Seite, 2026-12-19, nachdem der
+      Abstand dort immer noch doppelt so gross wirkte wie in
+      <code>velofreundliches-wetzikon-backend</code>):
+    </p>
+    <p class="sg-note">
+      1. Contaos eigenes Captcha-Skript (<code>/_contao/captcha/{_locale}</code>) setzt
+      <code>style="display:none"</code> direkt auf <code>.widget-captcha</code>, sobald JS läuft
+      -- Frage/Antwort laufen dann unsichtbar im Hintergrund (ein Timing-basierter
+      Anti-Bot-Check; ohne JS bleibt die sichtbare "Was ist X + Y?"-Frage als Fallback bestehen).
+      Versteckt wird dabei nur das Widget selbst, nicht sein <code>.form-section</code>-Wrapper
+      -- der bleibt als leeres Flex-Kind bestehen und <code>.formbody</code>s <code>gap</code>
+      reserviert trotzdem einen vollen Abstand auf BEIDEN Seiten davon, obwohl nichts sichtbar
+      ist. E-Mail- und Kommentar-Feld standen dadurch --space-5 + --space-5 (48px) auseinander,
+      nicht die eine --space-5-Stufe. Behoben mit
+      <code>.form-section:has(&gt; .widget-captcha[style]) { display: none; }</code> -- die
+      Selektor-Prüfung auf <code>[style]</code> (nicht auf einen bestimmten Wert) reicht, weil
+      dieses Attribut serverseitig nie gesetzt wird, nur von genau diesem Skript.
+    </p>
+    <p class="sg-note">
+      2. <code>.widget-submit</code> (der Button, ausserhalb der Feld-Schleife) hatte noch ein
+      eigenes <code>margin-top: var(--space-5)</code> aus der Zeit vor <code>.formbody</code>s
+      eigenem <code>gap</code> -- seit <code>gap</code> existiert, war das bereits redundant und
+      stapelte sich einfach oben drauf (24px + 24px = 48px vor dem Button, bei jedem
+      Formular-Rendering, nicht nur im Captcha-Fall). Jetzt <code>margin-top: 0</code>, Abstand
+      kommt ausschliesslich vom <code>gap</code>.
+    </p>
+    <p class="sg-note">
+      3. Fehlermeldungen: Contaos eigene Widget-Templates (<code>form_text.html5</code>,
+      <code>form_textarea.html5</code> im <code>core-bundle</code>, nicht projekteigen) rendern
+      <code>&lt;p class="error"&gt;</code> fest VOR dem <code>&lt;input&gt;</code>/<code>&lt;textarea&gt;</code>
+      und ohne eigene Grösse/Farbe -- dadurch stand die Meldung gross und schwarz ÜBER dem Feld
+      statt wie in <code>velomelder-gelbes-band.html</code>s <code>.validation-hint</code> klein,
+      rot und UNTER dem Feld (live beobachtet, 2026-12-19). Ohne eigenes Template-Override
+      behoben, rein über Flexbox: <code>.vw-comments-form .widget</code> wird selbst zur
+      Flex-Spalte, <code>&gt; input, &gt; textarea { order: 1 }</code> und
+      <code>&gt; p.error { order: 3 }</code> schieben die Meldung hinter das Feld, und
+      <code>p.error</code> bekommt dieselben Werte wie <code>.error-text</code>/
+      <code>.validation-hint</code> (<code>font: 400 12px var(--font-body); color:
+      var(--color-danger); margin: var(--space-1) 0 0;</code>) statt einer zweiten,
+      eigenständigen Fehler-Optik.
+    </p>
+    <p class="sg-note">
+      4. Dieselbe Flexbox-Spalte aus Punkt 3 hatte einen eigenen Nebeneffekt: <code>.widget-submit</code>
+      trägt dieselbe Klasse <code>.widget</code> wie jedes Feld, und Flexbox dehnt sein einziges
+      Kind -- den <code>&lt;button&gt;</code> -- per Default (<code>align-items: stretch</code>)
+      auf die volle <code>.formbody</code>-Breite (520px). Der Button wurde dadurch so breit wie
+      das ganze Formular statt wie in <code>velomelder-gelbes-band.html</code> seiner eigenen
+      Inhaltsbreite zu folgen (live beobachtet, 2026-12-19, direkt im Anschluss an Punkt 3 behoben).
+      <code>.vw-comments-form .widget { align-items: flex-start }</code> behebt das, ohne die
+      Flex-Spalte selbst zurückzunehmen -- Eingabefelder bleiben trotzdem 100% breit, weil das
+      ihre eigene explizite <code>width: 100%</code> ist (Formularfelder oben), nicht
+      Flex-Stretch.
+    </p>
+    <p class="sg-note">
+      5. <code>&lt;textarea&gt;</code>-Zeilenabstand: Contaos gemeinsame
+      <code>input, textarea, select</code>-Basisregel setzt Schriftgrösse/-familie über die
+      <code>font</code>-Kurzform, die dabei den Zeilenabstand auf den UA-Default ("normal",
+      ~1.15–1.2) zurücksetzt -- bei einzeiligen Feldern unsichtbar, bei einem mehrzeiligen
+      Kommentar-Textarea aber sichtbar enger als <code>velomelder-gelbes-band.html</code>s eigene
+      <code>textarea { line-height: 1.55 }</code> (gleiche <code>--text-base: 16px</code>, live
+      im Seitenvergleich beobachtet, 2026-12-19). Behoben mit einer eigenen
+      <code>textarea { line-height: 1.55 }</code>-Regel (<code>colors_and_type.css</code>) --
+      bewusst derselbe Wert wie im Backend, nicht auf <code>--lh-normal</code> (1.45) oder
+      <code>--lh-relaxed</code> (1.6) gerundet, weil keiner der beiden Tokens dort auch verwendet
+      wird.
+    </p>
+    <p class="sg-note">
+      6. Zeichen-Minimum + Zähler fürs Kommentarfeld, dieselbe Logik wie
+      <code>velomelder-gelbes-band.html</code>s <code>#comment-input</code>/<code>#char-counter</code>/
+      <code>#hint-comment</code> (<code>ReportSubmissionService::submit()</code> verlangt serverseitig
+      <code>mb_strlen($comment) &gt;= 20</code>, dieselbe Zahl). Zwei Ebenen, wie im Backend:
+    </p>
+    <p class="sg-note">
+      a) Serverseitig, da Comments.php (<code>contao/comments-bundle</code>) das <code>comment</code>-Feld
+      selbst mit einem fest codierten <code>eval</code>-Array baut (kein Hook davor, über den ein
+      Projekt <code>minlength</code> ergänzen könnte) -- <code>App\EventListener\
+      CommentMinLengthListener</code> hängt sich stattdessen in den allgemeineren
+      <code>getAttributesFromDca</code>-Hook (<code>Contao\Widget</code>), den Comments.php beim Bauen
+      des Widgets ohnehin aufruft, und setzt <code>minlength = 20</code> nur, wenn
+      <code>name === 'comment' &amp;&amp; type === 'textarea' &amp;&amp; strTable === '' &amp;&amp;
+      strField === ''</code> -- diese Kombination trifft serverseitig nur auf genau dieses
+      Comments-Feld zu, nicht auf irgendein anderes Textarea-Feld sitéweit.
+      <code>Contao\Widget::validate()</code> versteht <code>$minlength</code> bereits nativ (identische
+      Prüfung wie im Backend: Länge des getrimmten Werts), die Standardmeldung
+      ("Das Feld &quot;Kommentar&quot; muss mindestens 20 Zeichen lang sein!") bleibt unverändert
+      -- kein globaler Sprachstring wurde dafür überschrieben.
+    </p>
+    <p class="sg-note">
+      b) Clientseitig, als dieselbe sofortige Rückmeldung wie im Backend, noch vor diesem
+      Server-Roundtrip: <code>mod_comment_form.html.twig</code> rendert <code>.char-counter</code>
+      und <code>.validation-hint</code> als Geschwister des Kommentarfelds (gleiche Reihenfolge wie
+      <code>velomelder-gelbes-band.html</code>), ein kleines Skript direkt danach aktualisiert den
+      Zähler bei jedem Tastendruck und schaltet <code>.field-valid</code>/<code>.field-invalid</code>
+      + den Hinweis erst nach dem ersten Verlassen des Felds um (<code>commentTouched</code>-Äquivalent)
+      -- kein roter Rand, bevor überhaupt getippt wurde. <code>.char-counter</code> ist jetzt eine
+      generische Komponente (<code>colors_and_type.css</code>, neben <code>.error-text</code>/
+      <code>.validation-hint</code>/<code>.field-note</code>), kein Einzelfall nur fürs
+      Kommentarfeld (2026-12-19).
+    </p>
+    <p class="sg-note">
+      7. Die Grün-/Rot-Töne aus Punkt 6b stimmten dabei zunächst nicht mit
+      <code>velomelder-gelbes-band.html</code> überein: Contaos <code>.field-valid</code>/
+      <code>.field-invalid</code>/<code>.char-counter.ok</code> nutzten
+      <code>--color-success-dark</code> (<code>#225210</code>, wirkt neben echtem Text fast
+      schwarz) und <code>--color-danger</code> (<code>#a82704</code>) -- dieselben gedeckten
+      Marken-Töne, die <code>.vw-tag--success</code>, die Highlight-List, das Confirm-Modal-Icon
+      usw. site-weit schon korrekt verwenden. Der Backend nutzt für diesen EINEN Zweck (Live-Status
+      eines Formularfelds) bewusst ein anderes, helleres Paar: <code>--vw-success-dark: #3aa84a</code>
+      und <code>--vw-primary: #ff5544</code> (direkt wiederverwendet, keine separate
+      "danger"-Variable). Statt die site-weiten <code>--color-success-dark</code>/
+      <code>--color-danger</code>-Werte selbst zu ändern (hätte alle anderen, bereits korrekten
+      Stellen mitverändert), zwei neue, nur hierfür gedachte Tokens ergänzt
+      (<code>colors_and_type.css</code>): <code>--color-field-valid: #3aa84a</code> und
+      <code>--color-field-invalid: #ff5544</code> (+ <code>-tint</code>-Varianten für die
+      Box-Shadow-Ringe) -- exakt Backends Hex-Werte, verwendet von <code>.field-valid</code>/
+      <code>.field-invalid</code>/<code>input.error</code>/<code>.error-text</code>/
+      <code>.validation-hint</code>/<code>.char-counter.ok</code> UND dem serverseitig gerenderten
+      <code>p.error</code> (<code>site.css</code>) gleichermassen, damit ein Server-Roundtrip-Fehler
+      und der clientseitige Hinweis als derselbe Rotton erscheinen (live beobachtet und über
+      <code>getComputedStyle</code> gegen <code>#3aa84a</code>/<code>#ff5544</code> verifiziert,
+      2026-12-19).
+    </p>
+    <p class="sg-note">
+      8. Derselbe Fehlertyp wie Punkt 1/2 (ein Element, das per CSS versteckt wird, trägt
+      trotzdem noch unsichtbar zum Abstand bei) tauchte auch VOR dem Formular auf, diesmal über
+      Margin statt Flexbox-<code>gap</code>: <code>.ce_comments h3:last-of-type { margin-top:
+      var(--space-8) }</code> (2026-12-13) trennt "Einen Kommentar schreiben" von der
+      Kommentarliste darüber -- richtig, SOLANGE es Kommentare gibt. Der spätere Fix aus Punkt
+      "Kommentare nicht anzeigen, wenn leer" (<code>h3:first-of-type:not(:has(~ .vw-comment)) {
+      display: none }</code>, 2026-12-19) blendet die erste Überschrift aus, wenn es noch keine
+      Kommentare gibt -- <code>:last-of-type</code> allein weiss davon aber nichts und setzte den
+      64px-Abstand trotzdem, obendrauf auf <code>.ce_comments</code>s eigene
+      <code>margin-top: var(--space-8)</code> + <code>padding-top: var(--space-7)</code>
+      (zusammen 113px als einziger, gewollter Abschnitts-Trenner vor dem Border). Ohne
+      Kommentare ergab das ~177px statt 113px vor "Einen Kommentar schreiben" -- genau der "zu
+      gross" wirkende Abstand, der gemeldet wurde (2026-12-19). Behoben mit dem
+      Vorwärts-Geschwister-Kombinator statt <code>:has()</code>: <code>.vw-comment ~
+      h3:last-of-type</code> greift nur, wenn irgendwo davor tatsächlich ein
+      <code>.vw-comment</code> steht -- <code>:has()</code> selbst ginge hier nicht, weil es nur
+      vorwärts (<code>~</code>/<code>+</code>) prüfen kann, nie rückwärts zu vorherigen
+      Geschwistern. Mit Kommentaren weiterhin 64px zur letzten Kommentarkarte (live gemessen,
+      unverändert), ohne Kommentare jetzt 113px statt 177px (live gemessen, Playwright
+      Bounding-Box-Vergleich, 2026-12-19).
+    </p>
+    <p class="sg-note">
+      9. Namensfeld jetzt optional, wie <code>velomelder-gelbes-band.html</code>s eigenes
+      "Name (optional)" (dort ebenfalls nicht Pflicht, mit demselben Hinweistext-Muster). Gleiche
+      Lösung wie Punkt 6a (<code>CommentMinLengthListener</code>): Comments.php baut auch das
+      <code>name</code>-Feld mit einem fest codierten <code>eval</code>-Array
+      (<code>mandatory=&gt;true</code>) -- <code>App\EventListener\CommentOptionalNameListener</code>
+      hängt sich in denselben <code>getAttributesFromDca</code>-Hook und setzt
+      <code>mandatory</code> UND <code>required</code> auf <code>false</code> (Comments.php kopiert
+      <code>mandatory</code> VOR dem Hook-Aufruf schon in <code>required</code>, beide Keys stehen
+      also bereits auf <code>true</code>, wenn der Hook läuft -- beide müssen überschrieben werden,
+      nicht nur einer). Bleibt der Name leer, zeigt <code>com_default.html.twig</code> jetzt
+      "Anonym" statt eines leeren Namens vor dem Datum -- exakt derselbe Fallback-Text wie
+      <code>meldungen.html.twig</code>/<code>dashboard.html.twig</code> im Backend
+      (<code>r.anonymous ? 'Anonym' : r.name</code>), über Twigs <code>|default('Anonym')</code>
+      (per Twig-Semantik greift das auch bei einem leeren String, nicht nur bei undefiniert --
+      geprüft gegen <code>CoreExtension::default()</code>, das intern <code>testEmpty()</code>
+      aufruft). Live verifiziert: Formular akzeptiert eine Einreichung ohne Namen jetzt
+      vollständig, ein Testkommentar mit leerem Namen rendert als "Anonym" (2026-12-21).
+    </p>
+    <p class="sg-note">
+      10. Beim Label dafür ("Name (optional)") zwei eigene Stolpersteine gefunden, keiner mit
+      Contao selbst zu tun: Erstens kann <code>contao/languages/de/default.php</code> (ein reines
+      PHP-Sprachfile, keine <code>.xlf</code>) nirgendwo -- auch nicht innerhalb eines
+      <code>//</code>-Kommentars -- die zwei Zeichen Fragezeichen-grösser als (den PHP-Schliess-Tag)
+      enthalten: PHP verlässt an dieser Stelle den PHP-Modus, unabhängig davon, ob das "im
+      Kommentar" steht, und Contaos kombinierter Sprach-Cache
+      (<code>var/cache/prod/contao/languages/de/default.php</code>) verliert dadurch kommentarlos
+      alles, was in dieser Datei danach kommt -- in diesem Fall wortwörtlich die
+      <code>$GLOBALS[...]['com_name']</code>-Zuweisung selbst, die direkt darauf folgte (zweimal
+      passiert, weil der erste Korrekturversuch denselben Fehler im ERKLÄRENDEN Kommentar
+      wiederholte). Zweitens: ein Label mit eingebettetem <code>&lt;span
+      class="field-optional"&gt;</code> (wie com_email vermuten liesse) wird hier NICHT roh
+      ausgegeben -- Comments.php rendert über Contaos Twig-Template für dieses Feld
+      (<code>form_text.html.twig</code>, nicht das alte <code>form_text.html5</code> mit seinem
+      unescaped Echo), und dessen <code>insert_tag_raw</code>-Filter erhält die Sicherheits-Markierung
+      nur, wenn der EINGANGSWERT schon sicher war -- ein normaler String bleibt normal und wird von
+      Twigs Auto-Escaping trotzdem escaped, der Span erschien also als sichtbarer
+      "&amp;lt;span...&amp;gt;"-Text statt zu rendern. Zunächst deshalb reiner Text
+      ("Name (optional)") statt gestyltem Span -- nicht jeden Contao-Label-String nach demselben
+      Muster wie com_email annehmen, ohne live zu prüfen, ob dieses Feld wirklich über die alte
+      oder die neue Template-Variante läuft (2026-12-21). Siehe Punkt 11 für die spätere,
+      exakte Backend-Parität.
+    </p>
+    <p class="sg-note">
+      11. Der Nutzer wollte das Label trotzdem optisch exakt wie im Backend -- fetter/
+      Grossbuchstaben-Teil "NAME" + normalgewichtiges, klein geschriebenes "(optional)" per
+      <code>.field-optional</code> (dieselbe Klasse, dieselbe Regel, schon in
+      <code>colors_and_type.css</code> vorhanden, bis dahin nur ungenutzt von einem nativen
+      Widget). Ein projektweites Override von <code>form_text.html.twig</code> (das
+      <code>|insert_tag_raw</code> um <code>|raw</code> ergänzen) kam dafür nicht infrage -- dieses
+      Vendor-Template bedient JEDES Textfeld auf der ganzen Seite, nicht nur die Kommentare, und
+      würde jedes Label site-weit zu ungefiltertem HTML machen. Stattdessen genau dieselbe
+      Technik wie beim Zeichenzähler direkt darunter: ein kleines, auf <code>#{{ formId }}</code>
+      beschränktes Skript in <code>mod_comment_form.html.twig</code> patcht das schon gerenderte
+      Label nach dem Laden -- <code>label.innerHTML.replace('(optional)', '&lt;span
+      class="field-optional"&gt;(optional)&lt;/span&gt;')</code> -- statt den Escaper zu umgehen.
+      Live verifiziert: <code>.field-optional</code>-Span rendert jetzt wirklich (nicht mehr als
+      Text), <code>font-weight: 400</code>/<code>text-transform: none</code>/<code>12px</code>,
+      exakt wie das umgebende "NAME" (<code>font-weight: 700</code>/<code>uppercase</code>)
+      daneben -- optisch identisch mit <code>velomelder-gelbes-band.html</code>s eigenem Label
+      (2026-12-21).
+    </p>
+  </div>
+  <div class="sg-component">
     <div class="sg-component__labels"><span class="sg-badge sg-badge--css">.vw-radio-card</span><span class="sg-badge sg-badge--label" style="color:#8a5a00;">Geplant — noch kein Contao-Formular nutzt dieses Markup</span></div>
     <div class="vw-radio-cards" style="max-width:480px;">
       <label class="vw-radio-card">
@@ -360,6 +641,140 @@ body {
       </label>
     </div>
     <p class="sg-note">Diese CSS existiert bereits in <code>site.css</code>, wird aber aktuell von keinem Twig-Template oder Contao-Formular referenziert — vorbereitet für ein zukünftiges Mitgliedschaftsformular, aber noch nicht live.</p>
+  </div>
+  <hr class="sg-divider">
+  <div class="sg-component">
+    <div class="sg-component__labels"><span class="sg-badge sg-badge--contao">Contao-Widgets</span><span class="sg-badge sg-badge--css">span.mandatory</span><span class="sg-badge sg-badge--css">Formular-spezifisches label</span></div>
+    <div class="vw-card" style="max-width:640px;">
+      <label class="mandatory" style="display:block;font-family:var(--font-body);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-label-muted);margin-bottom:var(--space-2);">Name<span class="mandatory">*</span></label>
+      <input type="text" placeholder="Vorname Nachname" style="margin-top:0;">
+    </div>
+    <p class="sg-note">
+      Jedes native Contao-Formular (Kommentare, Kontaktformulare, <code>velo_melde</code>) rendert
+      ein Pflichtfeld selbst so: <code>&lt;label class="mandatory"&gt;Name&lt;span
+      class="mandatory"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;input class="text mandatory"&gt;</code> —
+      Contao setzt <code>mandatory</code> auf <strong>label, Stern-Span UND das Eingabefeld
+      selbst</strong>, nicht nur auf den Stern. Eine ungescopte Regel <code>.mandatory { color:
+      var(--color-primary); }</code> färbt dadurch nicht nur den Stern, sondern auch den
+      eingegebenen Text im Eingabefeld selbst rot — genau das, was im Kommentarformular auffiel,
+      bevor es behoben wurde, und träfe jedes andere native Pflichtfeld auf der Seite identisch.
+    </p>
+    <p class="sg-note">
+      Deshalb <code>span.mandatory</code>, nicht <code>.mandatory</code> — trifft nur den Stern,
+      genau wie <code>velofreundliches-wetzikon-backend</code>s eigenes Pendant
+      (<code>.field-label .required</code>, siehe <code>velomelder-gelbes-band.html</code>) das
+      Gleiche über eine Scope-Regel statt einer bare Klasse löst. Gleiches Prinzip, zwei
+      verschiedene Scopes, weil Contaos eigenes natives Markup anders aufgebaut ist als unser
+      handgebautes <code>.field-label</code>.
+    </p>
+    <p class="sg-note">
+      Das native <code>&lt;label&gt;</code> selbst braucht aus demselben Grund eine eigene,
+      formular-spezifische Regel (z.B. <code>.vw-comments-form label { … }</code>, siehe
+      <code>site.css</code>) statt der <code>.field-label</code>-Klasse direkt — es gibt keinen
+      Hook, diese Klasse auf Contaos eigenes Label-Markup zu setzen. Diese Regel muss aber exakt
+      dieselben Eigenschaften wie <code>.field-label</code> tragen (<code>font-size:
+      var(--text-xs)</code>, <code>font-weight: 700</code>, <code>text-transform: uppercase</code>,
+      <code>letter-spacing: var(--tracking-wide)</code>, <code>color:
+      var(--color-label-muted)</code>) — nicht nur "irgendwie ähnlich". Ein früherer Versuch
+      (fett, <code>--text-sm</code>, <code>--color-text</code>, normale Grossschreibung) sah auf
+      der echten Kommentar-Seite sichtbar anders aus als jedes andere Feld-Label auf der Seite
+      und in <code>velofreundliches-wetzikon-backend</code>s eigenen Formularen (2026-12-13).
+    </p>
+  </div>
+</section>
+
+<section class="sg-section" id="build-assets">
+  <div class="sg-section__title">Infrastruktur <span>bin/build-css.php</span></div>
+  <div class="sg-h">CSS-Minifizierung</div>
+  <p style="max-width:720px;margin-bottom:16px;">
+    Die drei Stylesheets (<code>fonts.css</code>, <code>colors_and_type.css</code>,
+    <code>site.css</code>) werden weiterhin von Hand bearbeitet, inklusive aller ausführlichen
+    "Warum"-Kommentare — diese sind die eigentliche Dokumentation vieler Entscheidungen auf dieser
+    Seite und sollen nicht verloren gehen. Ausgeliefert wird stattdessen eine generierte
+    <code>.min.css</code>-Kopie pro Datei (kommentarlos, Whitespace entfernt), die
+    <code>templates/page/layout/velo.html.twig</code> einbindet. <code>bin/build-css.php</code>
+    (nutzt <code>matthiasmullie/minify</code>, bereits Abhängigkeit von <code>contao/core-bundle</code>
+    selbst, also keine neue Dependency) läuft automatisch bei jedem <code>composer install</code>/
+    <code>update</code> (<code>composer.json</code>'s <code>post-install-cmd</code>/
+    <code>post-update-cmd</code>) — <code>deploy.sh</code> ruft das ohnehin als Build-Schritt auf,
+    die <code>.min.css</code>-Dateien sind also bei jedem Deploy automatisch aktuell. Die
+    <code>.min.css</code>-Dateien selbst sind gitignored (reines Build-Artefakt, deterministisch
+    aus den committeten Quelldateien erzeugt, gleiche Konvention wie <code>/vendor</code>,
+    <code>/assets</code>, <code>/public/*</code>).
+  </p>
+  <p class="sg-note" style="max-width:720px;">
+    Zwei Stolperfallen beim ersten Lauf gefunden (2026-12-27/28): <strong>(1)</strong> die
+    Bibliothek inlined standardmässig kleine referenzierte Dateien (&le;5KB) als base64-Data-URIs
+    in die CSS — bei <code>fonts.css</code>s vielen einzelnen woff2-Dateien machte das die
+    "minifizierte" Datei grösser als das Original (20'236 → 23'977 Bytes). Fix:
+    <code>setMaxImportSize(0)</code> deaktiviert das Inlining komplett. <strong>(2)</strong> die
+    Bibliothek kennt die moderne <code>:nth-child(An+B of S)</code>-Selektor-Syntax nicht und
+    kollabiert z.B. <code>:nth-child(1 of .foo)</code> stillschweigend zu ungültigem
+    <code>:nth-child(1of .foo)</code> — jeder Browser verwirft eine nicht parsbare Regel
+    kommentarlos, die Regel greift also einfach nicht mehr, ohne jede Fehlermeldung. Betraf
+    <code>.content-velo-feature-photo</code>s Zeilenpaarung (siehe
+    <a href="#el-feature-photo" style="color:var(--color-primary);">el-feature-photo</a>) und wäre
+    bei <code>velo_park_test</code>s Kriterien-Legende (siehe
+    <a href="#el-park-test" style="color:var(--color-primary);">el-park-test</a>) um ein Haar
+    genauso aufgetreten. Fix: die mathematisch gleichwertige <code>-n+1 of S</code>-Form statt
+    einer nackten Ziffer — übersteht den Minifier nachweislich unverändert; nach jeder neuen
+    <code>:nth-child(... of ...)</code>-Regel lohnt sich ein Blick in die generierte
+    <code>.min.css</code>, bevor man sich auf sie verlässt.
+  </p>
+</section>
+
+<section class="sg-section" id="backend-comment-badges">
+  <div class="sg-section__title">Contao-Backend <span>/contao?do=comments</span></div>
+  <div class="sg-h">Status-Pills in der Kommentar-Liste</div>
+  <div class="sg-component__labels" style="margin-bottom:16px;">
+    <span class="sg-badge sg-badge--php">App\Dca\CommentListLabel</span>
+    <span class="sg-badge sg-badge--label">label_callback für tl_comments</span>
+  </div>
+  <p style="max-width:720px;margin-bottom:16px;">
+    Jede Zeile der Kommentar-Liste im Contao-Backend bekommt drei kompakte Status-Pills (nicht
+    Contaos eigenes Icon-basiertes <code>.cte_type.published.replied</code>-System aus dem
+    klassischen Backend-Theme, das im aktuellen "flexible"-Theme ohnehin kaum auffällt) — alle
+    drei inline per PHP-String gebaut, da das Backend <code>colors_and_type.css</code> nicht lädt.
+    Formensprache bewusst an <code>.vw-tag</code> angelehnt (Pille, <code>border-radius:999px</code>,
+    12px/500 Schrift), aber als Inline-<code>style</code>, nicht als Klasse.
+  </p>
+  <div class="sg-component">
+    <div class="sg-preview--white pv-row" style="gap:6px;">
+      <div style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font:500 12px Roboto,Helvetica Neue,Helvetica,Arial,sans-serif;line-height:1;background:#e6efe0;color:#225210;">✓ E-Mail bestätigt</div>
+      <div style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font:500 12px Roboto,Helvetica Neue,Helvetica,Arial,sans-serif;line-height:1;background:#000000;color:#ffffff;">Veröffentlicht</div>
+      <div style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font:500 12px Roboto,Helvetica Neue,Helvetica,Arial,sans-serif;line-height:1;background:#eef4ff;color:#1a4a9a;">↩ Mit Antwort</div>
+    </div>
+    <p class="sg-note">Erste zwei Pills (E-Mail-Bestätigung, Veröffentlicht) zeigen IMMER einen von
+    zwei Zuständen — Admin-Workflow-Signale, die so oder so sichtbar sein müssen (eine
+    unveröffentlichte/unbestätigte Zeile sieht genauso bewusst "leer"/grau aus). Die dritte Pille
+    ("Mit Antwort", 2026-12-28 hinzugefügt — zeigt, ob <code>tl_comments.addReply</code>, Contaos
+    eigenes natives "Antwort"-Feld direkt neben <code>author</code>/<code>reply</code> in der
+    Comments-Bundle-DCA, gesetzt ist) erscheint dagegen NUR, wenn wahr — ein reiner Hinweis, kein
+    Workflow-Zustand, und die meisten Kommentare werden nie eine Antwort bekommen, also wäre eine
+    "Keine Antwort"-Pille auf jeder Zeile nur Rauschen. Symbol bewusst <code>↩</code>
+    (Reply-Pfeil), nicht <code>✓</code> wie bei "E-Mail bestätigt" — ein Haken dort stünde für
+    "validiert", hier geht es um "hat eine Antwort", ein anderes Konzept, das ein anderes Symbol
+    verdient.
+    <br><br>
+    <strong>Farbkorrektur (2026-12-30):</strong> ursprünglich teilte "Mit Antwort" dieselbe
+    Grün-Farbe wie "E-Mail bestätigt" — ein UX-Review bemängelte, dass das zwei unterschiedliche
+    Bedeutungen (eine bestandene Validierung vs. ein reiner Hinweis) optisch gleich aussehen
+    liess, was das schnelle Scannen einer langen Liste erschwerte. Jetzt
+    <code>#eef4ff</code>/<code>#1a4a9a</code> — dasselbe Blau, das diese Doku-Seite selbst schon
+    für neutrale/informative "Template"-Badges verwendet (siehe <code>.sg-badge--tpl</code> oben
+    an jedem Contao-Element) — bewusst wiederverwendet statt ein neues Farbtoken zu erfinden:
+    "hat eine Antwort" bekommt damit dieselbe Farbe, die in diesem Design-System bereits "nur ein
+    Hinweis" bedeutet, Grün bleibt exklusiv für "hat eine Gate-Prüfung bestanden".
+    <br><br>
+    <strong>Published-Pill bleibt synchron ohne Server-Roundtrip:</strong> Contaos eigenes
+    Toggle-Icon (<code>act=toggle&amp;field=published</code>) aktualisiert nur sein eigenes Icon
+    und <code>.cte_type</code>s Klasse (<code>core.js</code>), weiss aber nichts von dieser Pille.
+    Ein <code>click</code>-Listener (Capture-Phase, vor Contaos eigenem Inline-Handler) blockt den
+    Klick komplett, wenn die Zeile noch unveröffentlicht UND die E-Mail noch nicht bestätigt ist
+    (spiegelt den serverseitigen <code>save_callback</code>-Guard, der denselben AJAX-Request sonst
+    stillschweigend ablehnen würde), und aktualisiert die Pille sonst clientseitig passend zum
+    neuen Zustand.
+  </p>
   </div>
 </section>
 
@@ -572,12 +987,13 @@ body {
     <span class="sg-badge sg-badge--php">VeloParkTestController.php</span>
   </div>
   <div style="font:400 12px var(--font-body);color:var(--color-muted);margin-bottom:16px;">
-    Felder: <code>headline</code> (h2) · <code>velo_lead</code> · <code>velo_pt_highlights</code>
-    (multiColumnWizard: Einordnung +/~/–, Text) · <code>velo_pt_explanation</code> (RTE) ·
-    <code>velo_pt_note</code> · 6× Kriterien-Select · <code>velo_pt_address/lat/lng</code>
-    (Leaflet-Karte, Street/Satellit-Toggle, selbe Konfiguration wie VeloWetzikon_Backend's
-    Detail-Karte). Grid: 1.3fr Haupt­spalte / 1fr Karte ab 960px, Karte zuerst auf Mobile
-    direkt nach Lead. Vertikaler Rhythmus: siehe <a href="tokens.html#vertical-rhythm" style="color:var(--color-primary);">tokens.html#vertical-rhythm</a>.
+    Felder: <code>velo_pt_title_tag</code> (Select h1–h6) · <code>velo_pt_title</code> (Text,
+    HTML erlaubt) · <code>velo_lead</code> · <code>velo_pt_highlights</code> (multiColumnWizard:
+    Einordnung +/~/–, Text) · <code>velo_pt_explanation</code> (RTE) · <code>velo_pt_note</code> ·
+    6× Kriterien-Select · <code>velo_pt_address/lat/lng</code> (Leaflet-Karte, Street/Satellit-
+    Toggle, selbe Konfiguration wie VeloWetzikon_Backend's Detail-Karte). Grid: 1.3fr Haupt­spalte
+    (<code>.vw-parktest__main</code>) / 1fr Karte ab 960px, Karte zuerst auf Mobile direkt nach
+    Lead. Vertikaler Rhythmus: siehe <a href="tokens.html#vertical-rhythm" style="color:var(--color-primary);">tokens.html#vertical-rhythm</a>.
     <br><br>
     <strong>Kriterien in zwei Gruppen:</strong> die sechs Kriterien sind inhaltlich in
     "Lage &amp; Erreichbarkeit" (Anfahrt, Wege zu Eingang/Einkaufswagen) und "Vor Ort" (Platz,
@@ -587,6 +1003,77 @@ body {
     <code>margin-bottom</code> der Liste (24px) den Zeilenabstand innerhalb einer Gruppe (8px)
     schon deutlich übersteigt. Datenstruktur im Controller: <code>criteria_groups</code>
     (Array aus Gruppen mit <code>label</code> + <code>items</code>) statt einer flachen Liste.
+    <br><br>
+    <strong>Überschriften-Ebene wählbar (2026-12-27):</strong> <code>velo_pt_title_tag</code>
+    lässt Redaktor:innen h1–h6 wählen, statt den Titel fest auf h1 zu zwingen — nötig, sobald eine
+    Seite mehrere <code>velo_park_test</code>-Instanzen unter einer echten Seitenüberschrift
+    stapelt (jede davon braucht dann ein eigenes, niedrigeres Level, nicht nochmal h1). Die
+    visuelle Grösse folgt jetzt der gewählten Ebene (wie jede andere Überschrift der Seite,
+    siehe <a href="tokens.html#typography" style="color:var(--color-primary);">typography</a>
+    oben) statt — wie vorher — unabhängig von der Ebene fest auf die H2-Grösse gepinnt zu sein.
+    Diese Entkopplung war ursprünglich bewusst so gebaut (ein einzelnes <code>velo_park_test</code>
+    als Seiten-H1 sollte nicht die riesige globale H1-Grösse annehmen), hat aber beim
+    Mehrfach-Einsatz jede Hierarchie zwischen den Instanzen und der echten Seitenüberschrift
+    unsichtbar gemacht — beide waren h2-getaggt und dadurch pixelgleich gross.
+    <br><br>
+    <strong>Layout-Fix: Karte darf keine Zeilen mehr "aufblähen" (2026-12-27):</strong> die Karte
+    teilte sich früher drei benannte Grid-Zeilen (Titel/Lead, Besonderheiten, Erläuterung) als
+    spannendes Element — ein Grid-Item, das mehrere Auto-Zeilen überspannt und dabei deutlich
+    mehr Eigenhöhe braucht als die Zeilen selbst (Note + zwei Kriterien-Gruppen + Karte, locker
+    höher als ein kurzer Titel/Lead-Block), zwingt den Browser, genau diese Zeilen aufzublähen —
+    sichtbar als unnatürliche Lücken zwischen Titel/Lead, Besonderheiten und Erläuterung, obwohl
+    die eigentlichen Abstandsregeln exakt 32px vorsahen. Jetzt teilt sich die Karte nur noch EINE
+    Zeile mit <code>.vw-parktest__main</code> (Titel+Lead+Besonderheiten als eigener Flexbox-
+    Block, <code>gap</code> statt Grid-Zeilen-Margins) — die Erläuterung liegt komplett ausserhalb
+    des Grids, zweimal gerendert (dieselbe Twig-Variable, je Breakpoint per CSS ein-/ausgeblendet):
+    einmal innerhalb von <code>.vw-parktest__main</code> (Desktop, läuft direkt unter den
+    Besonderheiten weiter, unabhängig von der Kartenhöhe), einmal als eigener Block nach dem Grid
+    (Mobile, bleibt nach der Karte wie bisher). Pures CSS kann ein- und dasselbe Element nicht an
+    zwei verschiedenen visuellen Positionen je Breakpoint zeigen, solange die Mobile-Reihenfolge
+    (Karte VOR Erläuterung) nicht angetastet werden darf — zwei CSS-umgeschaltete Kopien sind der
+    pragmatische, dafür etablierte Ausweg (dieselbe Idee wie Bootstraps
+    <code>d-md-none</code>/<code>d-none-d-md-block</code>), kein Duplicate-Content-Risiko, da
+    stets nur eine Kopie sichtbar/im Accessibility-Tree ist.
+    <br><br>
+    <strong>Werte-Legende pro Kriterium (2026-12-27):</strong> ein kleines Info-Icon (dasselbe
+    <code>lucide="info"</code>-Symbol wie der "Berechnung"-Trigger oben an der Note, nur kleiner,
+    12px) neben jedem Kriterien-Label öffnet bei Hover/Tap eine kleine Legende ("Mögliche Werte:
+    gut, mittel, schlecht" usw., siehe <code>CRITERIA_HINTS</code> im Controller). Technisch
+    dieselbe native <code>popover</code> + CSS-Anchor-Positioning-Technik wie der bestehende
+    Berechnung-Trigger — <strong>mit einer wichtigen Korrektur:</strong> <code>anchor-name</code>
+    muss pro Element eindeutig sein; ein fest in der CSS-Klasse hinterlegter Name (wie es der
+    Berechnung-Trigger ursprünglich hatte) funktionierte nur, solange nie zwei
+    <code>velo_park_test</code>-Instanzen auf derselben Seite standen — mit zweien beanspruchten
+    beide Trigger denselben Namen, und jede Bubble auf der Seite hängte sich an irgendein Element,
+    meist nicht das eigene ("Hover funktioniert nicht mehr, sobald zwei Karten auf einer Seite
+    sind"). Jetzt trägt jeder Trigger/jede Bubble seinen <code>anchor-name</code>/
+    <code>position-anchor</code> als Inline-Style, gebaut aus der Content-Element-ID (+ Feld-Key
+    bei den Kriterien) — derselbe Eindeutigkeits-Trick wie jede andere ID auf dieser Seite schon
+    vorher.
+    <br><br>
+    <strong>UX-Review (2026-12-28):</strong> sechs 12px-Icons dicht an dicht in einer ohnehin
+    schon vollen Karte wurden als Antippbarkeits-Risiko eingestuft (12px liegt deutlich unter den
+    ~24×24 CSS-px, die WCAG 2.5.8 als Mindestgrösse für ein Ziel vorschlägt), mit dem Vorschlag,
+    stattdessen eine einzige, kombinierte Legende zu bauen. Bewusste Entscheidung dagegen: die
+    Icons bleiben genau dort, wo sie sind, pro Kriterium — stattdessen wächst nur die unsichtbare
+    Tippfläche. <code>.vw-parktest__criteria-info</code> bekommt ein absolut positioniertes
+    <code>::before</code> (28×28px, zentriert via <code>transform:translate(-50%,-50%)</code>),
+    das Icon selbst bleibt optisch 12px an exakt derselben Stelle — nichts im Layout verschiebt
+    sich, nur die klickbare/tippbare Fläche wird grösser. 28px statt der volleren 44px (AAA/Apple
+    HIG) ist bewusst das Mass, das die tatsächliche Zeilenhöhe (~8px Padding je Seite um eine
+    ~17px-Textzeile, nachgerechnet, nicht geschätzt) ohne Überlappung mit der Nachbarzeile
+    verträgt — reicht komfortabel über die 24×24-Mindestgrösse (WCAG AA) hinaus.
+    <br><br>
+    <strong>Build-Falle:</strong> <code>bin/build-css.php</code>s CSS-Minifier
+    (<code>matthiasmullie/minify</code>) kennt die <code>:nth-child(An+B of S)</code>-Syntax nicht
+    und zerlegt z.B. <code>:nth-child(1 of .foo)</code> stillschweigend zu
+    <code>:nth-child(1of .foo)</code> — ungültiges CSS, vom Browser kommentarlos verworfen (keine
+    Fehlermeldung, die Regel greift einfach nicht mehr). Betraf die analoge
+    <code>.content-velo-feature-photo</code>-Zeilenpaarung (siehe
+    <a href="#el-feature-photo" style="color:var(--color-primary);">weiter unten</a>) und wäre bei
+    einem künftigen <code>:nth-child(1 of ...)</code> hier genauso zugeschlagen. Fix: die
+    mathematisch gleichwertige <code>-n+1 of S</code>/<code>-n+2 of S</code>-Form statt einer
+    nackten Ziffer verwenden — übersteht den Minifier nachweislich unverändert.
   </div>
   <div class="sg-preview--fullbleed" style="padding:28px 32px;">
     <div class="vw-card vw-card--campaign" style="max-width:360px;">
@@ -596,8 +1083,8 @@ body {
       </div>
       <span class="vw-parktest__criteria-group-label">Lage &amp; Erreichbarkeit</span>
       <ul class="vw-parktest__criteria">
-        <li><span>Erreichbarkeit, Anfahrt</span><strong>gut</strong></li>
-        <li><span>Schritte bis zum Eingang</span><strong>&lt;50</strong></li>
+        <li><span>Erreichbarkeit, Anfahrt <button type="button" class="vw-parktest__criteria-info" aria-label="Mögliche Werte anzeigen"><i data-lucide="info" width="12" height="12"></i></button></span><strong>gut</strong></li>
+        <li><span>Schritte bis zum Eingang <button type="button" class="vw-parktest__criteria-info" aria-label="Mögliche Werte anzeigen"><i data-lucide="info" width="12" height="12"></i></button></span><strong>&lt;50</strong></li>
       </ul>
       <span class="vw-parktest__criteria-group-label">Vor Ort</span>
       <ul class="vw-parktest__criteria">
@@ -673,6 +1160,32 @@ body {
     (RTE, 2-3 Absätze oder eine Liste) · <code>velo_fp_image/alt</code>. Für ein Foto mit eigenem
     Kommentar (nicht für eine reine Foto-Sammlung ohne Einzel-Captions — dafür velo_gallery).
     <br><br>
+    <strong>Bildauslieferung — avif/webp statt Original (2026-12-28):</strong> bis dahin gab der
+    Controller einfach den rohen Datei-Pfad des Originaluploads durch, ganz ohne Contaos
+    Bildbearbeitung. Jetzt über <code>Contao\CoreBundle\Image\Studio\Studio</code> (dieselbe
+    <code>createFigureBuilder()-&gt;setSize($pictureConfig)-&gt;buildIfResourceExists()</code>-
+    Kette wie <a href="#el-gallery" style="color:var(--color-primary);">velo_gallery</a>s eigene
+    Grössenprofile) und Formatliste <code>['avif', 'webp', 'jpeg']</code> — moderne Browser
+    bekommen <code>&lt;picture&gt;</code> mit echten <code>&lt;source
+    type="image/avif"&gt;</code>/<code>webp</code>-Kandidaten, nur alte Browser/Bots landen beim
+    jpeg-Fallback. Qualität kommt aus dem site-weiten <code>config/config.yaml</code>-Wert (avif
+    65 / webp 82 / jpeg 85, 2026-11-29), nicht pro Element gesetzt.
+    <br><br>
+    <strong>Zwei Grössenprofile statt einem (2026-12-30):</strong> anfangs teilten sich Kachel und
+    Lightbox dieselbe 2400×2400-Box — ein UX-Review bemängelte, dass die Kachel im 2-spaltigen
+    Grid real nur ~600–700px breit gerendert wird, eine 2400px-Datei dorthin zu schicken also
+    fast 4x mehr Pixelfläche ist, als selbst 2x-Retina dort braucht, verdoppelt noch dazu, da
+    diese Kacheln typischerweise paarweise auftreten. Jetzt zwei <code>PictureConfiguration</code>s
+    (<code>fullPictureConfig()</code> weiterhin 2400×2400, nur noch für die Lightbox;
+    <code>inlinePictureConfig()</code> neu, 1400×1400, für die Kachel selbst) — dieselbe
+    Aufteilung wie velo_gallerys eigene "full"/"thumb"-Grössen, nur zwei Vollbild-Stufen statt
+    einer Vollbild- und einer Thumbnail-Stufe. 1400px deckt 2x-Retina bei ~700px Darstellungsbreite
+    mit Reserve ab, "Box"-Modus skaliert wie gehabt nie hoch. Mit einem synthetischen 4000×3000-
+    Testbild verifiziert: <code>inlinePictureConfig()</code> liefert tatsächlich 1400×1050,
+    <code>fullPictureConfig()</code> tatsächlich 2400×1800 — bei den real hochgeladenen Fotos
+    dieses Projekts (alle ≤1280×720) macht sich der Unterschied noch nicht bemerkbar, da "Box"
+    dort ohnehin nie über die Originalgrösse hinaus skaliert.
+    <br><br>
     <strong>Darstellung:</strong> "Figure &amp; Caption" — kein Rahmen, kein Hintergrund am Foto
     selbst, grosses Bild mit schlichter Caption darunter (dokumentarischer Stil, keinerlei
     Interaktions-Erwartung durch Rahmen/Schatten, die ein klickbares Kartenelement vortäuschen
@@ -688,7 +1201,14 @@ body {
     640px automatisch ein 2-spaltiges Grid, jede Kachel mit <code>--color-surface-2</code>-Hintergrund,
     damit eine Gruppe als ein zusammengehöriger, auffallender Abschnitt wirkt statt als lose
     Elemente. Eine einzelne Kachel (kein Nachbar vom selben Typ) bleibt volle Breite statt
-    halb mit Leerraum daneben.
+    halb mit Leerraum daneben. Die Zeilenpaarung (beide Kacheln einer Reihe brauchen denselben
+    <code>margin-top</code>, sonst verschieben sie sich gegeneinander) nutzt
+    <code>:nth-child(-n+1/-n+2 of ...)</code> statt der naheliegenderen <code>:nth-child(1/2 of
+    ...)</code> — Letzteres wird vom CSS-Minifier (<code>bin/build-css.php</code>,
+    <code>matthiasmullie/minify</code>) stillschweigend zu ungültigem <code>:nth-child(1of ...)</code>
+    verstümmelt (die Bibliothek kennt die <code>An+B of S</code>-Syntax nicht), was die ganze Regel
+    unbemerkt zum Verschwinden bringt — genau so live beobachtet, bevor <code>-n+1</code>/<code>-n+2</code>
+    (mathematisch identisch für einen einzelnen Wert) das behoben hat, 2026-12-28.
     <br><br>
     Das Foto selbst ist <strong>anklickbar</strong>: öffnet, wie bei
     <a href="#el-gallery" style="color:var(--color-primary);">velo_gallery</a>, im selben
