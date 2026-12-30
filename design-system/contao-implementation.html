@@ -230,6 +230,20 @@ body {
     <div class="sg-preview--white"><p>Private Initiative für ein velofreundliches Wetzikon. Wir vertreten die Anliegen der Velofahrenden gegenüber Stadt, Kanton, Firmen und Öffentlichkeit.</p></div>
   </div>
   <div class="sg-component">
+    <div class="sg-component__labels"><span class="sg-badge sg-badge--css">figcaption</span><span class="sg-badge sg-badge--label">Roboto 400 · 14px (text-sm) · lh-normal · color-text-muted</span></div>
+    <div class="sg-preview--white"><figure style="margin:0;"><div style="width:100%;aspect-ratio:16/9;background:var(--color-border-strong);border-radius:var(--radius-sm);"></div><figcaption>Veloweg an der Bahnhofstrasse, Blickrichtung Zentrum</figcaption></figure></div>
+    <p class="sg-note">Bis 2026-12-30 unstyled -- ein über das native "Bild einfügen" (<code>addImage</code>)
+    in einen Text-Baustein eingefügtes Bild mit Bildunterschrift rendert ein nacktes, nicht
+    gestyltes <code>&lt;figcaption&gt;</code>, das in Grösse/Farbe nicht von einem echten Absatz zu
+    unterscheiden war. Als eigener Grundstil ergänzt statt als Einzelfall: kleiner + gedämpfter als
+    Fliesstext, dieselbe Grösse/Farbe-Kombination wie jeder andere sekundäre Begleittext in diesem
+    Projekt (z.B. <code>.vw-hero__stat-label</code>, <code>.vw-feature-photo__text</code>) statt
+    eines neuen Einzelwerts. Komponenten mit eigenem <code>figcaption</code>-Styling (z.B.
+    <code>.vw-feature-photo</code>, dort übernehmen Kind-Elemente wie <code>.vw-eyebrow</code> die
+    Farbe/Grösse direkt) sind davon unberührt -- siehe <a href="#el-feature-photo">Foto mit
+    Bildunterschrift</a>.</p>
+  </div>
+  <div class="sg-component">
     <div class="sg-component__labels"><span class="sg-badge sg-badge--css">.vw-eyebrow</span><span class="sg-badge sg-badge--label">Roboto 700 · 12px · uppercase · tracking-wide · color-primary</span></div>
     <div class="sg-preview--white"><span class="vw-eyebrow">Interessengemeinschaft · Wetzikon ZH</span></div>
   </div>
